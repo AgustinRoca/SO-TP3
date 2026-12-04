@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -Wall -std=c99 -pedantic -D_XOPEN_SOURCE=500
+CFLAGS = -Wall -std=c99 -pedantic -D_XOPEN_SOURCE=500 -D_DEFAULT_SOURCE
 
 SERVER_SOURCES = new_server/server.c new_server/challengesHandler.c new_server/clientConnection.c
 SERVER_HEADERS = new_server/challengesHandler.h new_server/clientConnection.h
