@@ -49,7 +49,7 @@ def parse_file(infile, outfile):
 
 def main():
     input_str = read_input()
-    while input_str is not '':
+    while input_str != '':
         try:
             with open(input_str, 'r') as infile:
                 output_str = os.path.basename(input_str) + '.dec.txt'
