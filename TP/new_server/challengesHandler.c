@@ -107,7 +107,7 @@ static t_challengeCDT challenges[CHALLENGES_LENGTH] = {
 
 
 const t_challengeADT getChallenge(uint8_t challenge) {
-    if (challenge > CHALLENGES_LENGTH) return NULL;
+    if (challenge >= CHALLENGES_LENGTH) return NULL;
     return challenges + challenge;
 }
 
@@ -138,15 +138,17 @@ void hash(char *out, const char *in) {
   char buffer [MAX_ANSWER_LENGTH + HASH_COMMAND_LENGTH];
   FILE *popenFile;
   
-  snprintf(buffer, HASH_COMMAND_LENGTH, "echo -n \"%s\" | md5sum | cut -d \' \' -f 1", in);
+  snprintf(buffer, sizeof(buffer), "echo -n \"%s\" | md5sum | cut -d \' \' -f 1", in);
   popenFile = popen(buffer, "r");
   if (popenFile == NULL) {
     perror("popen error on hash");
     exit(1);
   }
 
-  fgets(out, HASH_COMMAND_LENGTH, popenFile);
+  if (fgets(out, HASH_COMMAND_LENGTH, popenFile) == NULL)
+    out[0] = 0;
   out[32] = 0;
+  pclose(popenFile);
   return;
 }
 
