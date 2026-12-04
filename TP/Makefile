@@ -1,19 +1,18 @@
-GCC=gcc
-GCCFLAGS=-Wall -std=c99 -pedantic -D _XOPEN_SOURCE=500
-OUTFILE=server
-SOURCES=server.c challengesHandler.c clientConnection.c
+CC = gcc
+CFLAGS = -Wall -std=c99 -pedantic -D_XOPEN_SOURCE=500
 
+SERVER_SOURCES = new_server/server.c new_server/challengesHandler.c new_server/clientConnection.c
+SERVER_HEADERS = new_server/challengesHandler.h new_server/clientConnection.h
 
-all: server client
+all: new_server/server client/client
 
-server:
-	cd new_server; $(GCC) $(SOURCES) -o $(OUTFILE) $(GCCFLAGS)
+new_server/server: $(SERVER_SOURCES) $(SERVER_HEADERS)
+	$(CC) $(CFLAGS) $(SERVER_SOURCES) -o $@
 
-client:
-	cd client; $(GCC) client.c -o client $(GCCFLAGS)
+client/client: client/client.c
+	$(CC) $(CFLAGS) $< -o $@
 
 clean:
-	cd new_server; rm $(OUTFILE)
-	cd client; rm client
+	rm -f new_server/server new_server/quine client/client
 
-.PHONY: server client clean
+.PHONY: all clean
