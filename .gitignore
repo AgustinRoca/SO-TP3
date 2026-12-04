@@ -1,11 +1,10 @@
+# Build
+TP/new_server/server
+TP/new_server/quine
+TP/client/client
+TP/quine
+*.o
 
-*.dat
-Ghidra/Server/server.rep/projectState
-TP/.vscode/settings.json
-Ghidra/Server.rep/versioned/~index.bak
-Ghidra/Server.rep/projectState
-Ghidra/Server.rep/project.prp
-Ghidra/Server.rep/idata/~index.bak
-Ghidra/Server.rep/idata/00/~00000000.db/db.4.gbf
-Ghidra/Server.rep/idata/00/00000000.prp
-Ghidra/Server.gpr
+.vscode/
+.idea/
+.DS_Store
