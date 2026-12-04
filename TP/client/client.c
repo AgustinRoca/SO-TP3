@@ -25,7 +25,9 @@ int main(int argc, char *argv[]) {
 		return ERROR_SOCKET_OPEN;
 	}
 
+	memset(&serverData, 0, sizeof(serverData));
 	serverData.sin_family = AF_INET;
+	serverData.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 	serverData.sin_port = htons(PORT); 
 
 	if (connect(fd, (struct sockaddr *)&serverData, sizeof(serverData)) < 0) { 
@@ -35,15 +37,19 @@ int main(int argc, char *argv[]) {
 	readingPid = fork();
 	if (readingPid == 0) {
 		while (1) {
-			if (read(fd, buffer, BUFFER_SIZE - 1)) {
-				printf("Received: \"%s\"\n", buffer); 
+			ssize_t bytesRead = read(fd, buffer, BUFFER_SIZE - 1);
+			if (bytesRead <= 0) {
+				break;
 			}
+			buffer[bytesRead] = '\0';
+			printf("Received: \"%s\"\n", buffer);
 		}
 	} else if (readingPid > 0) {
 		while (1) {
-			if (fgets(buffer, BUFFER_SIZE - 1, stdin)) {
-				send(fd, buffer, strlen(buffer), 0); 
+			if (fgets(buffer, BUFFER_SIZE - 1, stdin) == NULL) {
+				break;
 			}
+			send(fd, buffer, strlen(buffer), 0);
 		}
 	} else {
 		printf("Error\n");
