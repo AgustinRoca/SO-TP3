@@ -12,7 +12,10 @@ new_server/server: $(SERVER_SOURCES) $(SERVER_HEADERS)
 client/client: client/client.c
 	$(CC) $(CFLAGS) $< -o $@
 
+test: all
+	sh test.sh
+
 clean:
 	rm -f new_server/server new_server/quine client/client
 
-.PHONY: all clean
+.PHONY: all test clean

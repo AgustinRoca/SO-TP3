@@ -51,18 +51,27 @@ int serve(int port) {
     return fd;
 }
 
+// Reads one answer: a line, with its '\n'. TCP keeps no message boundaries, so a single recv() could hold two answers
+// or half of one
 int receive(int fd, char *buffer, int size) {
-  int result;
-  
-  result = recv(fd, buffer, size - 1, 0);
-  if (result == -1) {
-    perror("recv error");
-    exit(1);
-  }
-  if (result == 0) {
-    exit(0);
-  }
-  buffer[result] = '\0';
+  int length = 0;
+  char c = 0;
 
-  return result;
+  while (length < size - 1 && c != '\n') {
+    int result = recv(fd, &c, 1, 0);
+    if (result == -1) {
+      perror("recv error");
+      exit(1);
+    }
+    if (result == 0) {
+      if (length == 0) {
+        exit(0); // The client closed the connection
+      }
+      break; // Last answer without a final '\n'
+    }
+    buffer[length++] = c;
+  }
+  buffer[length] = '\0';
+
+  return length;
 }

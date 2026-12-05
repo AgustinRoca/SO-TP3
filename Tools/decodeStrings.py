@@ -1,6 +1,7 @@
 import os
 
 # archivo a cargar tiene que contener pares de numeros en hexa (byte) y deben ser multiplo de 4 (leemos int)
+# Los que no estan codificados asi (easter_egg.txt y mona_lisa.txt son texto UTF-8 en hexa) se decodifican como texto
 
 DIVISOR = 0x56B
 
@@ -8,13 +9,14 @@ DIVISOR = 0x56B
 def read_input():
     try:
         return input('Write filepath (can be relative) to decode or nothing to exit\nFilepath: ')
-    except SyntaxError:
+    except (EOFError, KeyboardInterrupt):  # end of input or Ctrl-C
         return ''
 
 
-# Doesn't save NULL
-def parse_file(infile, outfile):
-    hex_iterator = (int(c, 16) for c in infile.read())
+# Doesn't save NULL. Raises ValueError if the text isn't encoded with the server's scheme
+def parse_file(text):
+    hex_iterator = (int(c, 16) for c in text if not c.isspace())
+    out = []
 
     try:
         while True:
@@ -41,20 +43,29 @@ def parse_file(infile, outfile):
                 i += 1
 
             if n > 0:
+                if n % DIVISOR != 0:
+                    raise ValueError('not encoded with the server\'s scheme')
                 n = int(n / DIVISOR)
-                outfile.write(chr(n))
+                out.append(n)  # a byte of UTF-8 text
     except StopIteration:
         pass
+    return bytes(out).decode('utf-8')  # ValueError if it isn't
 
 
 def main():
     input_str = read_input()
     while input_str != '':
         try:
-            with open(input_str, 'r') as infile:
-                output_str = os.path.basename(input_str) + '.dec.txt'
-                with open(output_str, 'w') as outfile:
-                    parse_file(infile, outfile)
+            with open(input_str, 'r', encoding='ascii') as infile:
+                text = infile.read()
+            try:
+                decoded = parse_file(text)
+            except ValueError:
+                decoded = bytes.fromhex(''.join(text.split())).replace(b'\0', b'').decode('utf-8')
+            # Written only once decoded, so a failure doesn't empty an existing .dec.txt
+            output_str = os.path.basename(input_str) + '.dec.txt'
+            with open(output_str, 'w', encoding='utf-8', newline='') as outfile:
+                outfile.write(decoded)
             print('Done "' + input_str + '"!')
         except Exception as e:
             print(e)

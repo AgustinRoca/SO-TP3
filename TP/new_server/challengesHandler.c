@@ -5,8 +5,6 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-#define TRUE 1
-
 #define HASH_COMMAND_LENGTH 80
 
 typedef struct t_challengeCDT {
@@ -29,7 +27,7 @@ static t_challengeCDT challenges[CHALLENGES_LENGTH] = {
         "Bienvenidos al TP3 y felicitaciones, ya resolvieron el primer acertijo.\n\n"
             "En este TP deberán finalizar el juego que ya comenzaron resolviendo los desafíos de cada nivel.\n"
             "Además tendrán que investigar otras preguntas para responder durante la defensa.\n"
-            "El desafío final consiste en crear un servidor que se comporte igual que yo, es decir, que provea los mismos desafíos y que sea necesario hacer lo mismo para resolverlos. No basta con esperar la respuesta"
+            "El desafío final consiste en crear un servidor que se comporte igual que yo, es decir, que provea los mismos desafíos y que sea necesario hacer lo mismo para resolverlos. No basta con esperar la respuesta\n"
             "Además deberán implementar el cliente para comunicarse con este servidor.\n\n"
             "Deberán estar atentos a los desafíos ocultos.\n\n"
             "Para verificar que sus respuestas tienen el formato correcto respondan a este desafío con \"entendido\\n\"",
@@ -135,11 +133,15 @@ int isValidAnswer(t_challengeADT challenge, const char *answer) {
 }
 
 void hash(char *out, const char *in) {
-  char buffer [MAX_ANSWER_LENGTH + HASH_COMMAND_LENGTH];
   FILE *popenFile;
-  
-  snprintf(buffer, sizeof(buffer), "echo -n \"%s\" | md5sum | cut -d \' \' -f 1", in);
-  popenFile = popen(buffer, "r");
+
+  // The answer reaches the shell as a variable, never as part of the command: pasting it into the command let anyone
+  // who could connect run commands on this machine (an answer like $(...) was executed)
+  if (setenv("ANSWER", in, 1) == -1) {
+    perror("setenv error on hash");
+    exit(1);
+  }
+  popenFile = popen("printf '%s' \"$ANSWER\" | md5sum | cut -d ' ' -f 1", "r");
   if (popenFile == NULL) {
     perror("popen error on hash");
     exit(1);
@@ -170,11 +172,13 @@ void printPortrait(void)
 }
 
 void gdbme(void){
-    if (TRUE) {
+    // Change magic to 0x12345 from gdb to get the answer (volatile, so the compiler keeps the comparison)
+    volatile int magic = 0;
+    if (magic != 0x12345) {
         puts("try again");
     }
     else {
-        char *answer = "gdb es la hostia";
+        char *answer = "la respuesta a este acertijo es gdb es la hostia";
         printf("%s",answer);
     }
     return;
@@ -222,6 +226,7 @@ void mixed_fds(void)
   return;
 }
 
+// Does nothing: its name is the answer to one of the challenges, found by looking at the binary's symbols
 int easter_egg(){
     return 0;
 }
